@@ -100,10 +100,12 @@ def dataframe_to_html_details(input_df, columns, template, alt_text, display_nam
     are only repeated in the details if they are not one of the columns.
 
     On a service page, the details of each incident get its id, so a link to
-    the incident opens it, and its title links to the incident itself: clicking
-    the title opens the incident and puts it in the address. On the overview
-    page, a link in the details points to the incident on its service page.
-    With opened, all incidents are expanded.'''
+    the incident opens it, and the row links to the incident itself: clicking
+    it opens the incident and puts it in the address, and the arrow in front
+    of it closes it. With all incidents folded, they share a name, so opening
+    one closes the others. On the overview page, a link in the details points
+    to the incident on its service page. With opened, all incidents are
+    expanded.'''
     if len(input_df) == 0:
         return alt_text
     # the impact level legend is only on the overview page
@@ -116,8 +118,6 @@ def dataframe_to_html_details(input_df, columns, template, alt_text, display_nam
         href = f'{row["affected"]}.html#{row["id"]}'
         row['affected'] = display_names.get(row['affected'], row['affected'])
         values = {**row, 'level': format_level(row['level'])}
-        if service_page:
-            values['title'] = f'<a href="#{row["id"]}">{row["title"]}</a>'
         cells = '\n'.join(
             f'<span class="cell cell-{column}"><span class="cell-label">'
             f'{CELL_LABELS.get(column, format_name(column))}<span class="visually-hidden">:</span> </span>'
@@ -127,13 +127,20 @@ def dataframe_to_html_details(input_df, columns, template, alt_text, display_nam
             f'<div><dt>{label}</dt><dd>{values[field]}</dd></div>'
             for field, label in DETAIL_FIELDS.items() if field not in columns)
         if service_page:
+            cells = f'<a class="row-link" href="#{row["id"]}">\n{cells}\n</a>'
             details_id = f' id="{row["id"]}"'
             link = ''
         else:
             details_id = ''
             link = f'<p class="incident-link"><a href="{href}">Open on the {row["affected"]} page &rarr;</a></p>'
+        if opened:
+            attributes = ' open'
+        elif service_page:
+            attributes = ' name="incident"'
+        else:
+            attributes = ''
         rows.append(template.format(cells=cells, meta=meta, details_id=details_id, link=link,
-                                    open=' open' if opened else '', description=row['description']))
+                                    attributes=attributes, description=row['description']))
     return '\n'.join(rows)
 
 def read_template(template_path):

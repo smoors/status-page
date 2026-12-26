@@ -1,4 +1,4 @@
-<details class="incident-row"{open}>
+<details class="incident-row"{attributes}>
 <summary>
 {cells}
 </summary>

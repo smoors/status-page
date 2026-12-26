@@ -250,6 +250,12 @@ def test_rendered_incidents_match_current_production_state(
         if '#incident_' in reference
     }
     assert actual_overview_links == expected_overview_links
+    for service in config['affected']:
+        # opening an incident closes the others, except where all are open
+        folded = (build_dir / f'{service}.html').read_text(encoding='utf-8')
+        opened = (build_dir / f'{service}-open.html').read_text(encoding='utf-8')
+        assert folded.count('<details class="incident-row" name="incident">') == folded.count('<details')
+        assert 'name="incident"' not in opened
     overview_html = (build_dir / 'index.html').read_text(encoding='utf-8')
     assert overview_html.count('<details class="incident-row">') == len(incidents)
     assert '<script' not in overview_html
