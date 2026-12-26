@@ -99,13 +99,15 @@ def dataframe_to_html_details(input_df, columns, template, alt_text, display_nam
     each row can be expanded to show the details of the incident. Dates and type
     are only repeated in the details if they are not one of the columns.
 
-    On a service page, the details of each incident get its id, so a link to
-    the incident opens it, and the row links to the incident itself: clicking
-    it opens the incident and puts it in the address, and the arrow in front
-    of it closes it. With all incidents folded, they share a name, so opening
-    one closes the others. On the overview page, a link in the details points
-    to the incident on its service page. With opened, all incidents are
-    expanded.'''
+    The details of each incident get its id, so a link to the incident opens
+    it, and the row links to the incident itself: clicking it opens the
+    incident and puts it in the address, and the arrow in front of it closes
+    it. With all incidents folded, they share a name, so opening one closes
+    the others. With opened, all incidents are expanded.
+
+    On the overview page, each incident is listed once, with all its services
+    (in a services column) below each other, and the details link to the
+    incident on each service page.'''
     if len(input_df) == 0:
         return alt_text
     # the impact level legend is only on the overview page
@@ -115,9 +117,10 @@ def dataframe_to_html_details(input_df, columns, template, alt_text, display_nam
         for column in columns)
     rows = [f'<div class="incident-columns">\n{header}\n</div>']
     for row in sorted_incidents(input_df):
-        href = f'{row["affected"]}.html#{row["id"]}'
-        row['affected'] = display_names.get(row['affected'], row['affected'])
-        values = {**row, 'level': format_level(row['level'])}
+        services = row['services'] if 'services' in row.index else [row['affected']]
+        names = [display_names.get(service, service) for service in services]
+        values = {**row, 'level': format_level(row['level']),
+                  'affected': ''.join(f'<span class="service">{name}</span>' for name in names)}
         cells = '\n'.join(
             f'<span class="cell cell-{column}"><span class="cell-label">'
             f'{CELL_LABELS.get(column, format_name(column))}<span class="visually-hidden">:</span> </span>'
@@ -126,19 +129,19 @@ def dataframe_to_html_details(input_df, columns, template, alt_text, display_nam
         meta = '\n'.join(
             f'<div><dt>{label}</dt><dd>{values[field]}</dd></div>'
             for field, label in DETAIL_FIELDS.items() if field not in columns)
+        cells = f'<a class="row-link" href="#{row["id"]}">\n{cells}\n</a>'
+        details_id = f' id="{row["id"]}"'
         if service_page:
-            cells = f'<a class="row-link" href="#{row["id"]}">\n{cells}\n</a>'
-            details_id = f' id="{row["id"]}"'
             link = ''
+        elif len(services) == 1:
+            link = (f'<p class="incident-link"><a href="{services[0]}.html#{row["id"]}">'
+                    f'Open on the {names[0]} page &rarr;</a></p>')
         else:
-            details_id = ''
-            link = f'<p class="incident-link"><a href="{href}">Open on the {row["affected"]} page &rarr;</a></p>'
-        if opened:
-            attributes = ' open'
-        elif service_page:
-            attributes = ' name="incident"'
-        else:
-            attributes = ''
+            service_links = [f'<a href="{service}.html#{row["id"]}">{name}</a>'
+                             for service, name in zip(services, names)]
+            service_links = ', '.join(service_links[:-1]) + ' or ' + service_links[-1]
+            link = f'<p class="incident-link">Open on the {service_links} page</p>'
+        attributes = ' open' if opened else ' name="incident"'
         rows.append(template.format(cells=cells, meta=meta, details_id=details_id, link=link,
                                     attributes=attributes, description=row['description']))
     return '\n'.join(rows)

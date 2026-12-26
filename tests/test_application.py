@@ -247,9 +247,13 @@ def test_rendered_incidents_match_current_production_state(
     actual_overview_links = {
         reference
         for reference in overview.references
-        if '#incident_' in reference
+        if '.html#incident_' in reference
     }
     assert actual_overview_links == expected_overview_links
+    # each incident is listed once on the overview page, with its own id
+    assert set(overview.incident_ids) == {
+        row.id for data_frame in visible for row in data_frame.itertuples()
+    }
     for service in config['affected']:
         # opening an incident closes the others, except where all are open
         folded = (build_dir / f'{service}.html').read_text(encoding='utf-8')
@@ -257,7 +261,7 @@ def test_rendered_incidents_match_current_production_state(
         assert folded.count('<details class="incident-row" name="incident">') == folded.count('<details')
         assert 'name="incident"' not in opened
     overview_html = (build_dir / 'index.html').read_text(encoding='utf-8')
-    assert overview_html.count('<details class="incident-row">') == len(incidents)
+    assert overview_html.count('<details class="incident-row" name="incident">') == incidents.id.nunique()
     assert '<script' not in overview_html
 
     for service in config['embed_services']:

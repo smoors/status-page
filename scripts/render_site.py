@@ -12,6 +12,15 @@ import utils
 from zoneinfo import ZoneInfo
 
 
+def list_once(incidents):
+    '''One row per incident, with the list of its services in a services column,
+    in the order in which the services are listed in the incident.'''
+    services = incidents.groupby('id', sort=False)['affected'].agg(list)
+    df = incidents.drop_duplicates('id').copy()
+    df['services'] = df['id'].map(services)
+    return df
+
+
 def create_overview_page(current_incidents, planned_maintenance, config, generated_at):
     incident_tmpl = utils.read_template(config['template_dir'] / config['overview_incident_template_file'])
     current_list = utils.dataframe_to_html_details(current_incidents, config['current_overview_columns'], incident_tmpl,
@@ -133,8 +142,8 @@ def main():
     planned_maintenance = utils.select_planned_maintenance(incidents,
                                                            date=now)
 
-    create_overview_page(current_incidents=current_incidents,
-                         planned_maintenance=planned_maintenance,
+    create_overview_page(current_incidents=list_once(current_incidents),
+                         planned_maintenance=list_once(planned_maintenance),
                          config=config,
                          generated_at=generated_at)
 

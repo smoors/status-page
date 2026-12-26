@@ -390,6 +390,11 @@ tbody tr:last-child > * {
     text-decoration: none;
 }
 
+/* an incident with several services lists them below each other */
+.cell-affected .service {
+    display: block;
+}
+
 .row-link:hover .cell-title {
     text-decoration: underline;
 }
