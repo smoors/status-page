@@ -371,8 +371,6 @@ tbody tr:last-child > * {
 
 .incident-row .cell-title {
     color: var(--link);
-    /* as large as fits in the height of the impact level badge */
-    font-size: 1rem;
     font-weight: 500;
 }
 
