@@ -400,6 +400,12 @@ tbody tr:last-child > * {
     scroll-margin-top: 8rem;
 }
 
+/* room below the footer while an incident is in the address, so closing it
+   doesn't make a short page scroll back up */
+body:has(.incident-details:target) {
+    padding-bottom: 100vh;
+}
+
 /* the incident a link points to, also in browsers that don't open it */
 .incident-row:has(> .incident-details:target) > summary {
     background: #fff5e8;
