@@ -9,6 +9,6 @@
 <div class="incident-description">
 {description}
 </div>
-<p class="incident-link">{link}</p>
+{link}
 </div>
 </details>

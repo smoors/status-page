@@ -374,6 +374,16 @@ tbody tr:last-child > * {
     font-weight: 500;
 }
 
+/* on service pages, the title links to the incident itself */
+.cell-title a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.cell-title a:hover {
+    text-decoration: underline;
+}
+
 .incident-details {
     border-top: 1px solid var(--border);
     /* a link to an incident scrolls to its details: keep its row in sight */
