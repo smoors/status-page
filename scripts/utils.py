@@ -100,10 +100,9 @@ def dataframe_to_html_details(input_df, columns, template, alt_text, display_nam
     are only repeated in the details if they are not one of the columns.
 
     The details of each incident get its id, so a link to the incident opens
-    it, and the row links to the incident itself: clicking it opens the
-    incident and puts it in the address, and the arrow in front of it closes
-    it. With all incidents folded, they share a name, so opening one closes
-    the others. With opened, all incidents are expanded.
+    it, and contain a link to the incident itself, to share it. Clicking a row
+    opens or closes the incident. With all incidents folded, they share a name,
+    so opening one closes the others. With opened, all incidents are expanded.
 
     On the overview page, each incident is listed once, with all its services
     (in a services column) below each other, and the details link to the
@@ -129,8 +128,6 @@ def dataframe_to_html_details(input_df, columns, template, alt_text, display_nam
         meta = '\n'.join(
             f'<div><dt>{label}</dt><dd>{values[field]}</dd></div>'
             for field, label in DETAIL_FIELDS.items() if field not in columns)
-        cells = f'<a class="row-link" href="#{row["id"]}">\n{cells}\n</a>'
-        details_id = f' id="{row["id"]}"'
         if service_page:
             link = ''
         elif len(services) == 1:
@@ -142,7 +139,7 @@ def dataframe_to_html_details(input_df, columns, template, alt_text, display_nam
             service_links = ', '.join(service_links[:-1]) + ' or ' + service_links[-1]
             link = f'<p class="incident-link">Open on the {service_links} page</p>'
         attributes = ' open' if opened else ' name="incident"'
-        rows.append(template.format(cells=cells, meta=meta, details_id=details_id, link=link,
+        rows.append(template.format(cells=cells, meta=meta, id=row['id'], link=link,
                                     attributes=attributes, description=row['description']))
     return '\n'.join(rows)
 
