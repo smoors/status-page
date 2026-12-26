@@ -23,15 +23,22 @@
         <main id="main" class="page-content">
             <div class="page-heading">
                 <h1 class="page_title">VSC status page &#9656; {service_name}</h1>
-                <p class="page-link"><a href="index.html">&larr; All services</a></p>
+                <div class="page-links">
+                    <p class="page-link"><a href="index.html">&larr; All services</a></p>
+                    {toggle}
+                </div>
             </div>
             <section class="status-section" aria-labelledby="current-heading">
                 <h2 id="current-heading">Current incidents</h2>
-                {current_text}
+                <div class="incident-list">
+                    {current_list}
+                </div>
             </section>
             <section class="status-section" aria-labelledby="planned-heading">
                 <h2 id="planned-heading">Planned maintenance</h2>
-                {planned_text}
+                <div class="incident-list">
+                    {planned_list}
+                </div>
             </section>
         </main>
         <footer class="site-footer">

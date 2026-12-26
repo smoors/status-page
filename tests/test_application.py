@@ -36,8 +36,8 @@ class HtmlInventory(HTMLParser):
         if element_id:
             self.ids.append(element_id)
         if (
-            tag == 'article'
-            and 'incident' in attributes.get('class', '').split()
+            tag == 'div'
+            and 'incident-details' in attributes.get('class', '').split()
             and element_id
         ):
             self.incident_ids.append(element_id)
@@ -199,6 +199,7 @@ def test_rendered_site_contains_all_expected_files(rendered_sites, production_da
         'images/favicon.png',
         'images/vsc_logo.png',
         *(f'{service}.html' for service in config['affected']),
+        *(f'{service}-open.html' for service in config['affected']),
         *(f'embed/{service}.html' for service in config['embed_services']),
     }
     actual_files = {

@@ -27,16 +27,35 @@ def create_overview_page(current_incidents, planned_maintenance, config, generat
 
 
 def create_service_page(service, current_incidents, planned_maintenance, config, generated_at):
+    '''The overview page restricted to one service, without the affected column.
+    It is rendered twice: <service>.html with all incidents folded, and
+    <service>-open.html with all incidents open; each links to the other.'''
     service_name = config['affected_display_names'].get(service, utils.format_name(service))
-    incident_tmpl = utils.read_template(config['template_dir'] / config['incident_template_file'])
-    current_incidents_text = utils.dataframe_to_html_text(current_incidents, incident_tmpl, config['no_news_message_incidents'])
-    planned_maintenance_text = utils.dataframe_to_html_text(planned_maintenance, incident_tmpl, config['no_news_message_maintenance'])
-    utils.process_template(config['template_dir'] / config['service_template_file'], config['build_dir'] / f'{service}.html',
-                           {'service_name': service_name,
-                            'current_text': current_incidents_text,
-                            'planned_text': planned_maintenance_text,
-                            'generated_at_iso': generated_at.isoformat(),
-                            'generated_at': generated_at.strftime('%Y-%m-%d %H:%M:%S %Z')})
+    incident_tmpl = utils.read_template(config['template_dir'] / config['overview_incident_template_file'])
+    current_columns = [column for column in config['current_overview_columns'] if column != 'affected']
+    planned_columns = [column for column in config['planned_overview_columns'] if column != 'affected']
+    has_incidents = len(current_incidents) + len(planned_maintenance) > 0
+    for opened in (False, True):
+        current_list = utils.dataframe_to_html_details(current_incidents, current_columns, incident_tmpl,
+                                                       config['no_news_message_incidents'], config['affected_display_names'],
+                                                       service_page=True, opened=opened)
+        planned_list = utils.dataframe_to_html_details(planned_maintenance, planned_columns, incident_tmpl,
+                                                       config['no_news_message_maintenance'], config['affected_display_names'],
+                                                       service_page=True, opened=opened)
+        if not has_incidents:
+            toggle = ''
+        elif opened:
+            toggle = f'<a class="toggle-all fold" href="{service}.html">Fold all</a>'
+        else:
+            toggle = f'<a class="toggle-all" href="{service}-open.html">Open all</a>'
+        file_name = f'{service}-open.html' if opened else f'{service}.html'
+        utils.process_template(config['template_dir'] / config['service_template_file'], config['build_dir'] / file_name,
+                               {'service_name': service_name,
+                                'current_list': current_list,
+                                'planned_list': planned_list,
+                                'toggle': toggle,
+                                'generated_at_iso': generated_at.isoformat(),
+                                'generated_at': generated_at.strftime('%Y-%m-%d %H:%M:%S %Z')})
 
 
 def create_embed_page(service, current_incidents, planned_maintenance, config):

@@ -156,6 +156,16 @@ The filename also determines the incident's link anchor on the site (e.g.,
 digits, `_` and `-`, and do not rename an incident file once it has been
 published, since that breaks existing links to it.
 
+## Service pages
+
+Each service has a page, e.g., https://status.vscentrum.be/tier2_gent.html,
+with the current incidents and planned maintenance of the overview page
+restricted to that service.  Incidents are folded, and a link to an incident
+(e.g., `tier2_gent.html#incident_ugent_20221107`) opens it in browsers that
+support this, and highlights it in the others.  The same page with all
+incidents open is rendered at `<service>-open.html`; both pages link to each
+other.
+
 ## Embeddable pages
 
 For the services listed in `embed_services` in `config/config.yml`, a minimal

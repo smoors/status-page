@@ -31,7 +31,6 @@ embed_no_news_message: <p>No current incidents or planned maintenance for {servi
 resource_files:
     - style.css
     - images/
-incident_template_file: incident_tmpl.txt
 overview_incident_template_file: overview_incident_tmpl.txt
 service_template_file: service_tmpl.html
 meta_data_fields:

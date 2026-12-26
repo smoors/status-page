@@ -124,6 +124,67 @@ h1.page_title {
     color: var(--muted);
 }
 
+/* service pages: link back on the left, button to open or fold all incidents
+   on the right */
+.page-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-top: 0.75rem;
+}
+
+.page-links .page-link {
+    margin: 0;
+}
+
+.toggle-all {
+    position: relative;
+    padding-left: 1.1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.toggle-all:hover {
+    text-decoration: underline;
+}
+
+/* double arrow like the ones in front of the rows: down to open, up to fold */
+.toggle-all::before,
+.toggle-all::after {
+    content: "";
+    position: absolute;
+    left: 0.2rem;
+    width: 0.35rem;
+    height: 0.35rem;
+    border: solid var(--link);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.toggle-all::before {
+    top: 0.1rem;
+}
+
+.toggle-all::after {
+    top: 0.45rem;
+}
+
+.toggle-all.fold::before,
+.toggle-all.fold::after {
+    transform: rotate(-135deg);
+}
+
+.toggle-all.fold::before {
+    top: 0.35rem;
+}
+
+.toggle-all.fold::after {
+    top: 0.7rem;
+}
+
 .status-section {
     margin-top: 1rem;
     padding: 1.1rem 1.25rem;
@@ -315,6 +376,13 @@ tbody tr:last-child > * {
 
 .incident-details {
     border-top: 1px solid var(--border);
+    /* a link to an incident scrolls to its details: keep its row in sight */
+    scroll-margin-top: 8rem;
+}
+
+/* the incident a link points to, also in browsers that don't open it */
+.incident-row:has(> .incident-details:target) > summary {
+    background: #fff5e8;
 }
 
 /* align the details with the text of the row */
@@ -361,8 +429,7 @@ tbody tr:last-child > * {
 }
 
 thead th a,
-.incident-columns a,
-.incident-level a {
+.incident-columns a {
     color: inherit;
     text-decoration-style: dotted;
 }
@@ -402,38 +469,6 @@ thead th a,
     font-size: 0.875rem;
 }
 
-.incident {
-    scroll-margin-top: 1.5rem;
-    border: 1px solid #c9c9c9;
-    border-radius: 6px;
-    overflow: hidden;
-}
-
-.incident + .incident {
-    margin-top: 1.5rem;
-}
-
-.incident:target {
-    border-color: var(--accent);
-}
-
-.incident-header {
-    padding: 0.7rem 1rem;
-    background: #f4f4f4;
-    border-bottom: 1px solid var(--border);
-}
-
-/* same color as a hovered row in the overview tables */
-.incident:target .incident-header {
-    background: #fff5e8;
-}
-
-.incident-header h3 {
-    margin: 0;
-    font-size: 1.2rem;
-    overflow-wrap: anywhere;
-}
-
 .incident-meta {
     display: flex;
     flex-wrap: wrap;
@@ -446,11 +481,6 @@ thead th a,
 
 .incident-meta > div {
     min-width: 9rem;
-}
-
-.incident-meta > .incident-level {
-    min-width: 0;
-    margin-left: auto;
 }
 
 .incident-meta dt {
@@ -624,10 +654,6 @@ body.embed {
 
     .status-section {
         padding: 0.85rem;
-    }
-
-    .incident-meta > .incident-level {
-        margin-left: 0;
     }
 
     th,

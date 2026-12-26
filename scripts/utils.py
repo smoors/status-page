@@ -7,6 +7,9 @@ NONE_DATE_STR = 'Unknown'
 HEADER_NAMES = {
     'level': '<a href="#impact-levels">Impact level</a>',
 }
+SERVICE_HEADER_NAMES = {
+    'level': '<a href="index.html#impact-levels">Impact level</a>',
+}
 # labels inside the rows of the overview page, which can't contain links
 CELL_LABELS = {
     'level': 'Impact level',
@@ -90,19 +93,22 @@ def sorted_incidents(input_df):
         row['type'] = 'Planned' if row['planned'] else 'Unplanned'
         yield row
 
-def dataframe_to_html_text(input_df, template, alt_text):
-    if len(input_df) == 0:
-        return alt_text
-    return '\n\n'.join(template.format(**row) for row in sorted_incidents(input_df))
-
-def dataframe_to_html_details(input_df, columns, template, alt_text, display_names):
+def dataframe_to_html_details(input_df, columns, template, alt_text, display_names,
+                              service_page=False, opened=False):
     '''List of incidents that looks like a table with the given columns, in which
     each row can be expanded to show the details of the incident. Dates and type
-    are only repeated in the details if they are not one of the columns.'''
+    are only repeated in the details if they are not one of the columns.
+
+    On a service page, the details of each incident get its id, so a link to
+    the incident opens it, and the link in the details points to the incident
+    itself; on the overview page, it points to the incident's service page.
+    With opened, all incidents are expanded.'''
     if len(input_df) == 0:
         return alt_text
+    # the impact level legend is only on the overview page
+    header_names = SERVICE_HEADER_NAMES if service_page else HEADER_NAMES
     header = '\n'.join(
-        f'<span class="cell cell-{column}">{HEADER_NAMES.get(column, format_name(column))}</span>'
+        f'<span class="cell cell-{column}">{header_names.get(column, format_name(column))}</span>'
         for column in columns)
     rows = [f'<div class="incident-columns">\n{header}\n</div>']
     for row in sorted_incidents(input_df):
@@ -117,8 +123,14 @@ def dataframe_to_html_details(input_df, columns, template, alt_text, display_nam
         meta = '\n'.join(
             f'<div><dt>{label}</dt><dd>{values[field]}</dd></div>'
             for field, label in DETAIL_FIELDS.items() if field not in columns)
-        rows.append(template.format(cells=cells, meta=meta, href=href,
-                                    affected=row['affected'], description=row['description']))
+        if service_page:
+            details_id = f' id="{row["id"]}"'
+            link = f'<a href="#{row["id"]}">Link to this incident</a>'
+        else:
+            details_id = ''
+            link = f'<a href="{href}">Open on the {row["affected"]} page &rarr;</a>'
+        rows.append(template.format(cells=cells, meta=meta, details_id=details_id, link=link,
+                                    open=' open' if opened else '', description=row['description']))
     return '\n'.join(rows)
 
 def read_template(template_path):
